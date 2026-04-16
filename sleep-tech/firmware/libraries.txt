@@ -1,0 +1,12 @@
+# Required Libraries for Bedroom Climate Controller
+# Install via Arduino IDE: Sketch > Include Library > Manage Libraries
+# Or via Arduino CLI: arduino-cli lib install "Library Name"
+
+Adafruit AHTX0
+IRremoteESP8266
+ArduinoJson
+
+# The following are built into the ESP32 Arduino Core (no separate install needed):
+# WiFi
+# HTTPClient
+# Wire

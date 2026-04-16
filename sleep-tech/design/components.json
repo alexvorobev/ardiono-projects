@@ -1,0 +1,198 @@
+{
+  "project": "Bedroom Climate Controller",
+  "version": "1.0",
+  "mcu": {
+    "id": "U1",
+    "name": "ESP32-WROOM-32 Clone DevKit",
+    "chip": "ESP32-WROOM-32",
+    "voltage": "3.3V logic, 5V USB input",
+    "clock": "240MHz dual-core",
+    "wifi": "802.11 b/g/n",
+    "bluetooth": "BT 4.2 + BLE",
+    "gpio_count": 34,
+    "adc_channels": 18,
+    "flash": "4MB",
+    "sram": "520KB",
+    "unit_cost_usd": 3.00,
+    "purchase_search": "AliExpress: 'ESP32-WROOM-32 development board 30pin'",
+    "notes": "30-pin variant preferred. Has onboard AMS1117-3.3V LDO, micro-USB connector, CP2102 or CH340 USB-UART chip depending on clone variant."
+  },
+  "components": [
+    {
+      "id": "U2",
+      "name": "AHT20 Temperature/Humidity Sensor Module",
+      "function": "Measures ambient temperature and relative humidity",
+      "protocol": "I2C (address 0x38)",
+      "voltage": "2.0V-5.5V (3.3V from ESP32)",
+      "current_mA": 0.25,
+      "accuracy": "+/- 0.3C temp, +/- 2% RH",
+      "quantity": 1,
+      "unit_cost_usd": 0.50,
+      "purchase_search": "AliExpress: 'AHT20 sensor module I2C'",
+      "original_equivalent": "DHT22 (~$3)",
+      "why_preferred": "Higher accuracy, I2C protocol (saves pins vs DHT22 one-wire), lower cost, no pull-up resistor needed on data line"
+    },
+    {
+      "id": "D1",
+      "name": "IR Transmitter LED 940nm (5mm)",
+      "function": "Sends infrared signals to control air conditioner",
+      "wavelength_nm": 940,
+      "forward_voltage_V": 1.2,
+      "forward_current_mA": 20,
+      "peak_current_mA": 100,
+      "voltage": "Driven via NPN transistor from 5V rail",
+      "quantity": 2,
+      "unit_cost_usd": 0.05,
+      "purchase_search": "AliExpress: 'IR LED 940nm 5mm transmitter'",
+      "notes": "Two LEDs in series for better range. Driven by transistor for higher current than GPIO can provide."
+    },
+    {
+      "id": "Q1",
+      "name": "S8050 NPN Transistor (or 2N2222)",
+      "function": "Drives IR LEDs with higher current than ESP32 GPIO can source",
+      "voltage": "VCEO 25V",
+      "max_current_mA": 500,
+      "hfe_min": 100,
+      "quantity": 1,
+      "unit_cost_usd": 0.02,
+      "purchase_search": "AliExpress: 'S8050 NPN transistor' or '2N2222 transistor'",
+      "notes": "ESP32 GPIO drives base through 1K resistor, transistor switches IR LEDs connected to 5V via current-limiting resistor"
+    },
+    {
+      "id": "R1",
+      "name": "Resistor 1K Ohm (1/4W)",
+      "function": "Base resistor for Q1 NPN transistor",
+      "value": "1K Ohm",
+      "power": "1/4W",
+      "quantity": 1,
+      "unit_cost_usd": 0.01,
+      "purchase_search": "AliExpress: '1K ohm resistor 1/4W metal film'",
+      "notes": "Limits base current to ~2.5mA from ESP32 3.3V GPIO. Sufficient to saturate S8050 for 50mA collector current."
+    },
+    {
+      "id": "R2",
+      "name": "Resistor 33 Ohm (1/4W)",
+      "function": "Current-limiting resistor for IR LED pair",
+      "value": "33 Ohm",
+      "power": "1/4W",
+      "quantity": 1,
+      "unit_cost_usd": 0.01,
+      "purchase_search": "AliExpress: '33 ohm resistor 1/4W metal film'",
+      "notes": "Two IR LEDs in series from 5V: (5V - 1.2V - 1.2V) / 33 = ~79mA. Good IR range. Power dissipation: 0.21W (within 1/4W if pulsed; IR signals are short bursts)."
+    },
+    {
+      "id": "D2",
+      "name": "LED Green 3mm",
+      "function": "WiFi connection status indicator",
+      "forward_voltage_V": 2.0,
+      "forward_current_mA": 10,
+      "quantity": 1,
+      "unit_cost_usd": 0.02,
+      "purchase_search": "AliExpress: 'LED 3mm green diffused'"
+    },
+    {
+      "id": "D3",
+      "name": "LED Blue 3mm",
+      "function": "AC state indicator (ON = AC is running)",
+      "forward_voltage_V": 3.0,
+      "forward_current_mA": 10,
+      "quantity": 1,
+      "unit_cost_usd": 0.02,
+      "purchase_search": "AliExpress: 'LED 3mm blue diffused'"
+    },
+    {
+      "id": "R3",
+      "name": "Resistor 120 Ohm (1/4W)",
+      "function": "Current-limiting resistor for green LED D2",
+      "value": "120 Ohm",
+      "power": "1/4W",
+      "quantity": 1,
+      "unit_cost_usd": 0.01,
+      "purchase_search": "AliExpress: '120 ohm resistor 1/4W'",
+      "notes": "(3.3V - 2.0V) / 120 = ~10.8mA. Safe for ESP32 GPIO (max 12mA recommended per pin)."
+    },
+    {
+      "id": "R4",
+      "name": "Resistor 33 Ohm (1/4W)",
+      "function": "Current-limiting resistor for blue LED D3",
+      "value": "33 Ohm",
+      "power": "1/4W",
+      "quantity": 1,
+      "unit_cost_usd": 0.01,
+      "purchase_search": "AliExpress: '33 ohm resistor 1/4W'",
+      "notes": "(3.3V - 3.0V) / 33 = ~9mA. Safe for ESP32 GPIO."
+    },
+    {
+      "id": "C1",
+      "name": "Ceramic Capacitor 100nF (0.1uF)",
+      "function": "Decoupling capacitor near AHT20 VCC",
+      "value": "100nF",
+      "voltage_rating": "50V",
+      "quantity": 2,
+      "unit_cost_usd": 0.01,
+      "purchase_search": "AliExpress: '100nF ceramic capacitor 104'",
+      "notes": "One near AHT20 VCC-GND, one spare for IR circuit"
+    },
+    {
+      "id": "C2",
+      "name": "Electrolytic Capacitor 10uF",
+      "function": "Bulk decoupling on 5V rail near IR LED circuit",
+      "value": "10uF",
+      "voltage_rating": "16V",
+      "quantity": 1,
+      "unit_cost_usd": 0.02,
+      "purchase_search": "AliExpress: '10uF electrolytic capacitor 16V'"
+    },
+    {
+      "id": "BB1",
+      "name": "Half-size Breadboard (400 points)",
+      "function": "Prototyping platform",
+      "quantity": 1,
+      "unit_cost_usd": 0.80,
+      "purchase_search": "AliExpress: 'breadboard 400 points half size'"
+    },
+    {
+      "id": "W1",
+      "name": "Dupont Jumper Wire Kit (M-M)",
+      "function": "Breadboard connections",
+      "quantity": 1,
+      "unit_cost_usd": 0.80,
+      "purchase_search": "AliExpress: 'dupont wire male male breadboard jumper'"
+    },
+    {
+      "id": "USB1",
+      "name": "Micro-USB Cable (data-capable)",
+      "function": "Power supply and programming",
+      "quantity": 1,
+      "unit_cost_usd": 0.50,
+      "purchase_search": "AliExpress: 'micro USB data cable 1m'",
+      "notes": "Must be a DATA cable, not charge-only. Used with any USB 5V/1A adapter for permanent power."
+    },
+    {
+      "id": "PS1",
+      "name": "USB Wall Adapter 5V/1A",
+      "function": "Permanent power supply",
+      "quantity": 1,
+      "unit_cost_usd": 1.00,
+      "purchase_search": "AliExpress: 'USB wall adapter 5V 1A'",
+      "notes": "Any standard phone charger will work. 1A is more than sufficient for this circuit."
+    }
+  ],
+  "power": {
+    "source": "USB 5V via micro-USB connector on ESP32 DevKit",
+    "input_voltage": "5V",
+    "mcu_regulated_voltage": "3.3V (onboard AMS1117-3.3 LDO on ESP32 DevKit)",
+    "total_peak_current_mA": 340,
+    "current_breakdown": {
+      "ESP32_WiFi_TX_peak_mA": 240,
+      "AHT20_mA": 0.25,
+      "IR_LEDs_peak_mA": 79,
+      "Status_LEDs_mA": 20,
+      "total_peak_mA": 340,
+      "with_30pct_margin_mA": 442
+    },
+    "notes": "Peak current 340mA (ESP32 WiFi TX + IR LEDs firing simultaneously is unlikely but accounted for). USB 5V/1A adapter provides ample headroom. IR LED pulses are <1ms so average current is much lower."
+  },
+  "estimated_total_cost_usd": 6.78,
+  "cost_breakdown": "ESP32($3) + AHT20($0.50) + IR LEDs($0.10) + transistor($0.02) + resistors($0.04) + LEDs($0.04) + caps($0.04) + breadboard($0.80) + wires($0.80) + USB cable($0.50) + USB adapter($1.00) = ~$6.84 (rounded to ~$7)"
+}
